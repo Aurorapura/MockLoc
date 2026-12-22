@@ -1,0 +1,20 @@
+# 本地密钥与配置（请勿提交）
+apikey.txt
+signing/
+dist/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 构建产物 / IDE
+build/
+.gradle/
+.idea/
+*.iml
+local.properties
+
+# 系统文件
+.DS_Store
+Thumbs.db

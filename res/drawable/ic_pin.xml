@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.15 桌面图标：深海军蓝玻璃罗盘（与开启动画/系统开屏图标同一造型）。48dp，tile 41 单位居中。
+     边缘直接由深海军蓝渐变 tile 收边（无浅色底板/描边），避免桌面壁纸上出现白边。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:pathData="M8,3.5 L40,3.5 A4.5,4.5 0 0 1 44.5,8 L44.5,40 A4.5,4.5 0 0 1 40,44.5 L8,44.5 A4.5,4.5 0 0 1 3.5,40 L3.5,8 A4.5,4.5 0 0 1 8,3.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="24" android:startY="3.5" android:endX="24" android:endY="44.5">
+                <item android:color="#FF3E4C61" android:offset="0.0" />
+                <item android:color="#FF2B3A50" android:offset="0.28" />
+                <item android:color="#FF162030" android:offset="0.62" />
+                <item android:color="#FF0B121D" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M38.47,25.14 A14.52,14.52 0 0 1 25.14,38.47 M22.86,38.47 A14.52,14.52 0 0 1 9.53,25.14 M9.53,22.86 A14.52,14.52 0 0 1 22.86,9.53 M25.14,9.53 A14.52,14.52 0 0 1 38.47,22.86" android:strokeColor="#C9D5E4" android:strokeWidth="0.32" android:fillColor="#00000000" />
+    <path android:pathData="M38.27,24.00 L39.48,24.00" android:strokeColor="#A9B6C8" android:strokeWidth="0.5" android:strokeLineCap="round" />
+    <path android:pathData="M24.00,38.27 L24.00,39.48" android:strokeColor="#E9F0F8" android:strokeWidth="0.5" android:strokeLineCap="round" />
+    <path android:pathData="M9.73,24.00 L8.52,24.00" android:strokeColor="#A9B6C8" android:strokeWidth="0.5" android:strokeLineCap="round" />
+    <path android:pathData="M24.00,9.73 L24.00,8.52" android:strokeColor="#E9F0F8" android:strokeWidth="0.5" android:strokeLineCap="round" />
+    <path android:pathData="M29.75,23.14 L20.76,29.23 L24.23,38.37 Z" android:fillColor="#A9ACB5" />
+    <path android:pathData="M24.00,9.57 L29.82,23.02 L14.48,32.58 Z" android:fillColor="#FAFBFC" />
+    <path android:pathData="M26.15,24.00 A2.15,2.15 0 1 0 21.85,24.00 A2.15,2.15 0 1 0 26.15,24.00 Z" android:fillColor="#0B9DF0" />
+    <path android:pathData="M23.25,23.25 A0.97,0.97 0 1 1 23.25,21.52 Z" android:fillColor="#66FFFFFF" />
+</vector>

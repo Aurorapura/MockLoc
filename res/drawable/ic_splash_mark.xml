@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.15 系统开屏图标：深海军蓝玻璃罗盘（与 SplashView 开启动画 t=0 帧同构）。
+     288dp 画布；164 单位圆角方形 tile 居中（62..226），四周留白供系统 splash 裁切/安全区。
+     坐标换算自用户参考图：tile 边长 196 → 164、轴心 (130.5,139.5) → (144,144)。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <!-- 银白亮边（比 tile 大 1.6 单位） -->
+    <path android:pathData="M85.5,62 L202.5,62 A20.1,20.1 0 0 1 222.6,82.1 L222.6,205.9 A20.1,20.1 0 0 1 202.5,226 L85.5,226 A20.1,20.1 0 0 1 65.4,205.9 L65.4,82.1 A20.1,20.1 0 0 1 85.5,62 Z" android:strokeColor="#E8EEF6" android:strokeWidth="3.2" android:strokeLineJoin="round" android:fillColor="#F4F7FB" />
+    <!-- 深海军蓝玻璃主体：顶蓝灰 → 底近黑 -->
+    <path android:pathData="M84,66 L204,66 A20,20 0 0 1 224,86 L224,208 A20,20 0 0 1 204,228 L84,228 A20,20 0 0 1 64,208 L64,86 A20,20 0 0 1 84,66 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="144" android:startY="66" android:endX="144" android:endY="228">
+                <item android:color="#FF3E4C61" android:offset="0.0" />
+                <item android:color="#FF314056" android:offset="0.14" />
+                <item android:color="#FF223044" android:offset="0.36" />
+                <item android:color="#FF162030" android:offset="0.62" />
+                <item android:color="#FF0B121D" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- 表盘环：四正位留缺口，四段弧 -->
+    <path android:pathData="M201.89,148.56 A58.07,58.07 0 0 1 148.56,201.89 M139.44,201.89 A58.07,58.07 0 0 1 86.11,148.56 M86.11,139.44 A58.07,58.07 0 0 1 139.44,86.11 M148.56,86.11 A58.07,58.07 0 0 1 201.89,139.44" android:strokeColor="#C9D5E4" android:strokeWidth="1.30" android:fillColor="#00000000" />
+    <!-- 四向短刻度 -->
+    <path android:pathData="M201.07,144.00 L205.92,144.00" android:strokeColor="#A9B6C8" android:strokeWidth="1.67" android:strokeLineCap="round" />
+    <path android:pathData="M144.00,201.07 L144.00,205.92" android:strokeColor="#E9F0F8" android:strokeWidth="1.67" android:strokeLineCap="round" />
+    <path android:pathData="M86.93,144.00 L82.08,144.00" android:strokeColor="#A9B6C8" android:strokeWidth="1.67" android:strokeLineCap="round" />
+    <path android:pathData="M144.00,86.93 L144.00,82.08" android:strokeColor="#E9F0F8" android:strokeWidth="1.67" android:strokeLineCap="round" />
+    <!-- 指针灰面（右下背光折面） -->
+    <path android:pathData="M167.01,140.57 L131.03,164.92 L144.92,201.48 Z" android:fillColor="#A9ACB5" />
+    <!-- 指针白面（左上受光折面） -->
+    <path android:pathData="M144.00,86.27 L167.26,140.07 L105.93,178.31 Z" android:fillColor="#FAFBFC" />
+    <!-- 折痕亮边 -->
+    <path android:pathData="M166.51,140.49 L106.43,178.06" android:strokeColor="#FFFFFFFF" android:strokeWidth="0.84" android:strokeLineCap="round" />
+    <!-- 电光蓝玻璃轴心 -->
+    <path android:pathData="M152.62,144.00 A8.62,8.62 0 1 0 135.38,144.00 A8.62,8.62 0 1 0 152.62,144.00 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="141.07" android:centerY="140.55" android:gradientRadius="13.36">
+                <item android:color="#FFB9EDFF" android:offset="0.0" />
+                <item android:color="#FF3DB6FF" android:offset="0.24" />
+                <item android:color="#FF0B9DF0" android:offset="0.52" />
+                <item android:color="#FF0A86E8" android:offset="0.82" />
+                <item android:color="#FF057FE0" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M150.89,144.00 A6.89,6.89 0 1 1 137.11,144.00 A6.89,6.89 0 1 1 150.89,144.00 Z" android:strokeColor="#66FFFFFF" android:strokeWidth="1.1" android:fillColor="#00000000" />
+</vector>

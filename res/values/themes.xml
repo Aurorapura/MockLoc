@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 2.15 启动主题（仅 MainActivity 使用）：浅冷灰底 + 深色系统栏图标，与开启动画/系统 splash 无缝衔接。
+         开启动画主视觉是一枚深海军蓝玻璃罗盘（参考图：浅冷灰环境底上的深色圆角方形 App 图标）。 -->
+    <style name="Theme.MockLoc.Launch" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/splash_bg</item>
+        <item name="android:colorBackground">@color/splash_bg</item>
+        <item name="android:statusBarColor">@color/splash_bg</item>
+        <item name="android:navigationBarColor">@color/splash_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+
+    <!-- 与 SplashView.SPLASH_BG_TOP / SPLASH_BG_MID 之间的浅冷灰（避免启动瞬间闪色） -->
+    <color name="splash_bg">#EEF1F6</color>
+</resources>

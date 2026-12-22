@@ -1,0 +1,11 @@
+# 把本文件复制为 apikey.txt，把下面一行替换成你自己的高德地图 Android SDK Key（个人开发者在高德开放平台可免费申请）。
+#
+# 高德 Key 与「应用包名 + 签名证书 SHA-1」绑定：
+#   · 包名保持不变：com.self.mockloc
+#   · 签名：build.py 首次构建会在 signing/ 下自动生成自签名证书（mockloc.pem / mockloc.pk8），
+#     把这把证书的 SHA-1 填进高德控制台（或改用自己的 keystore 后填对应 SHA-1）；
+#   · 申请入口：https://lbs.amap.com/api/android-sdk/guide/create-project/get-key
+#
+# 没有 apikey.txt 也能编译，但地图页会因为缺少 Key 而白屏（build.py 会给出警告）。
+# apikey.txt、signing/ 已被 .gitignore 忽略，请勿提交到仓库。
+YOUR_AMAP_ANDROID_SDK_KEY

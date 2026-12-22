@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Android 12+ 系统 SplashScreen：浅冷灰底 + 深海军蓝玻璃罗盘图标（ic_splash_mark 288dp 画布，
+      内容收在 164dp 的圆角方形 tile 内，居中于直径 192dp 的安全圆）。
+      启动后由 SplashView 的 t=0 帧（同一枚罗盘、约 154dp，落在屏幕中心）接棒，再上移放大到主视觉。
+    -->
+    <style name="Theme.MockLoc.Launch" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/splash_bg</item>
+        <item name="android:colorBackground">@color/splash_bg</item>
+        <item name="android:statusBarColor">@color/splash_bg</item>
+        <item name="android:navigationBarColor">@color/splash_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_mark</item>
+        <item name="android:windowSplashScreenAnimationDuration">320</item>
+    </style>
+</resources>
