@@ -61,6 +61,8 @@ public class RouteDrawActivity extends Activity {
         Ui.systemBars(this, theme);
         getWindow().setBackgroundDrawable(new ColorDrawable(theme.surface));
 
+        // 2.20：与主界面一致，在任何高德对象创建之前交付 Key（用户自填优先）
+        AmapKey.apply(this);
         MapsInitializer.updatePrivacyShow(this, true, true);
         MapsInitializer.updatePrivacyAgree(this, true);
 

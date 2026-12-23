@@ -95,6 +95,8 @@ public class MainActivity extends Activity {
     private AMapLocationClient locClient;
 
     private TextView tvAddr, tvSub, tvGuide;
+    /** 2.20：没有可用高德 Key 时显示在地图中央的引导卡（点它去设置里填写 Key）。 */
+    private View keyHintBox;
     /** 2.14：主/次行动按钮换成带厚底与按压回弹的 {@link Press3DView}（仍是 TextView 子类，点击监听不变）。 */
     private Press3DView btnToggle, btnStop;
     /** 2.14：主界面进度条换成自绘的 Duolingo 式胶囊（带追赶动画与进度头）。 */
@@ -159,6 +161,8 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         theme = Theme.get(this);
+        // 2.20：必须在任何高德对象创建之前把 Key 交给 SDK（用户自填优先，其次安装包内置）
+        AmapKey.apply(this);
         MapsInitializer.updatePrivacyShow(this, true, true);
         MapsInitializer.updatePrivacyAgree(this, true);
 
@@ -233,6 +237,7 @@ public class MainActivity extends Activity {
 
         buildSearchBar(root);
         buildFavRail(root);
+        buildKeyHint(root);
         buildResultList(root);
         buildBottomCard(root);
 
@@ -713,6 +718,78 @@ public class MainActivity extends Activity {
                 && !MockService.Status.running
                 && (resultWrapper == null || resultWrapper.getVisibility() != View.VISIBLE);
         favRail.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * 2.20：没有可用高德 Key 时（普通用户拿到通用 APK、还没去设置里填写），地图只会是一张空白底图。
+     * 与其让用户对着空白困惑，不如在地图中央放一张引导卡：点一下直达设置页的 Key 输入框。
+     * 位置在收藏 rail 之后、结果列表之前，所以搜索结果会盖在它上面；层级低于底部主卡与启动动画。
+     */
+    private void buildKeyHint(FrameLayout root) {
+        final LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(dp(20), dp(16), dp(20), dp(14));
+        box.setBackground(Ui.card(theme.cardTop, theme.cardBottom, dp(20), dp(1), theme.stroke));
+        box.setElevation(dp(2));
+        box.setClickable(true);
+        box.setFocusable(true);
+        box.setContentDescription("去设置填写高德地图 Key");
+
+        TextView t = new TextView(this);
+        t.setText("地图需要高德 Key");
+        t.setTextSize(16f);
+        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        t.setTextColor(theme.text);
+        box.addView(t);
+
+        TextView s = new TextView(this);
+        s.setText("免费申请一个，填入后立即生效");
+        s.setTextSize(12.5f);
+        s.setTextColor(theme.text2);
+        s.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = dp(6);
+        box.addView(s, slp);
+
+        TextView cta = new TextView(this);
+        cta.setText("去填写 Key ›");
+        cta.setTextSize(13.5f);
+        cta.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        cta.setTextColor(theme.primary);
+        cta.setGravity(Gravity.CENTER);
+        cta.setMinHeight(dp(40));
+        cta.setPadding(dp(8), dp(8), dp(8), 0);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.topMargin = dp(2);
+        box.addView(cta, clp);
+
+        box.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, SettingsActivity.class));
+            }
+        });
+        Ui.addPressScale(box);
+
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.CENTER;
+        lp.leftMargin = dp(26);
+        lp.rightMargin = dp(26);
+        lp.bottomMargin = dp(70);
+        box.setLayoutParams(lp);
+        box.setVisibility(AmapKey.hasKey(this) ? View.GONE : View.VISIBLE);
+        keyHintBox = box;
+        root.addView(box);
+    }
+
+    /** 2.20：随 updateState 刷新——有 Key（自填或内置）就收起引导卡。 */
+    private void refreshKeyHint() {
+        if (keyHintBox == null) return;
+        keyHintBox.setVisibility(AmapKey.hasKey(this) ? View.GONE : View.VISIBLE);
     }
 
     private void buildBottomCard(FrameLayout root) {
@@ -1324,6 +1401,7 @@ public class MainActivity extends Activity {
     /** 未授权时把主按钮变成引导，而不是让用户点一个注定失败的按钮。 */
     private void updateState() {
         refreshGuide();
+        refreshKeyHint();
         int m = Repo.mode(this);
         String mode;
         if (MockService.Status.running && MockService.MODE_JOYSTICK.equals(MockService.Status.mode)) {

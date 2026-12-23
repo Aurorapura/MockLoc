@@ -37,7 +37,7 @@ AMAP_ASSETS = AMAP / "assets"
 AMAP_SOS = [AMAP / "libAMapSDK_MAP_v11_3_100.so", AMAP / "libapssdk.so"]
 KEY_FILE = ROOT / "apikey.txt"
 
-VERSION = "2.19"
+VERSION = "2.20"
 
 
 def run(cmd, **kw):
@@ -110,7 +110,7 @@ def main():
     shutil.copy(ROOT / "AndroidManifest.xml", WORK / "AndroidManifest.xml")
     amap_key = KEY_FILE.read_text(encoding="utf-8").strip() if KEY_FILE.exists() else ""
     if not amap_key:
-        print("警告：未找到 apikey.txt，地图页会因缺少 Key 而白屏")
+        print("提示：未找到 apikey.txt —— 本次构建不内置高德 Key；用户安装后可在「设置 › 高德地图 Key」自行填写（2.20 起）")
     (WORK / "AndroidManifest.xml").write_text(
         (ROOT / "AndroidManifest.xml").read_text(encoding="utf-8").replace("__AMAP_KEY__", amap_key),
         encoding="utf-8")

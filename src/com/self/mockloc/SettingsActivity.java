@@ -2,13 +2,19 @@ package com.self.mockloc;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -16,6 +22,7 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -25,6 +32,8 @@ import android.widget.Toast;
 
 /**
  * 设置页（2.19 首屏重构，按 study-2 §3.3）：
+ *   0) 2.20 新增：高德地图 Key —— 输入框 + 旁边「获取 Key」官方网页链接 + 包名/签名 SHA-1 复制；
+ *      保存后应用自动重载，地图立即用新 Key 生效（普通用户不必自己编译 APK）
  *   1) 移动方式：定点 / 沿路线（分段）+ 「当前路线」入口（整行 → RoutesActivity 我的路线子页）
  *   2) 移动速度：4 个 Press3DView.CHIP 预设（等宽 48dp）+ 自定义输入 + 换算提示，默认首屏可见
  *   3) 更多设置：默认折叠的 6 项（定位精度 / 目标里程 / 循环 / 省电白名单 / 模拟位置权限 / 自检）
@@ -36,6 +45,10 @@ public class SettingsActivity extends Activity {
 
     private Theme theme;
     private SharedPreferences sp;
+
+    // 2.20：高德地图 Key（用户自填；保存后自动重载应用生效）
+    private EditText etKey;
+    private TextView tvKeyState;
 
     // 移动方式
     private TextView segFixed, segRoute;
@@ -113,6 +126,9 @@ public class SettingsActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(sv, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        // ================= 0. 高德地图 Key（2.20 新增，置顶） =================
+        addKeySection(content);
 
         // ================= 1. 移动方式 =================
         content.addView(section("移动方式", 12));
@@ -323,6 +339,9 @@ public class SettingsActivity extends Activity {
         // 从 RoutesActivity 返回后，移动方式 / 当前路线 / 速度输入都可能变了：重读 Repo 刷新首屏。
         normalizeMode();
         refreshModeUi();
+        // 2.20：从浏览器/其它页面回来时，Key 的状态也可能变了
+        refreshKeyState();
+        if (etKey != null && !etKey.hasFocus()) etKey.setText(AmapKey.saved(this));
     }
 
     @Override
@@ -799,6 +818,237 @@ public class SettingsActivity extends Activity {
             return;
         }
         Repo.setTargetKm(this, v);
+    }
+
+    // ================= 0. 高德地图 Key（2.20 新增） =================
+
+    /**
+     * 普通用户拿到通用 APK 后不必自己编译：在这里粘贴自己免费申请的高德 Key 即可。
+     * 输入框旁边就是官方申请网页链接；下面给出申请时要填的包名与签名 SHA-1（可一键复制）。
+     */
+    private void addKeySection(LinearLayout content) {
+        content.addView(section("高德地图 Key", 12));
+        LinearLayout card = newCard();
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+
+        etKey = new EditText(this);
+        styleInput(etKey);
+        etKey.setHint("粘贴你申请到的高德 Key");
+        etKey.setSingleLine(true);
+        etKey.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+        etKey.setText(AmapKey.saved(this));
+        etKey.setContentDescription("高德地图 Key 输入框");
+        row.addView(etKey, new LinearLayout.LayoutParams(0, dp(Ui.TOUCH_DP), 1f));
+
+        // 输入框旁边的链接 → 高德官方「获取 Key」指引网页
+        TextView link = new TextView(this);
+        link.setText("获取 Key ›");
+        link.setTextSize(13.5f);
+        link.setTypeface(Typeface.DEFAULT_BOLD);
+        link.setTextColor(theme.accent);
+        link.setGravity(Gravity.CENTER);
+        link.setMinHeight(dp(Ui.TOUCH_DP));
+        link.setMinWidth(dp(72));
+        link.setPadding(dp(8), 0, dp(2), 0);
+        link.setContentDescription("获取高德 Key 网页");
+        link.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openKeyGuide();
+            }
+        });
+        Ui.addPressScale(link);
+        row.addView(link, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(Ui.TOUCH_DP)));
+        card.addView(row);
+
+        TextView tip = sub("还没有 Key？点「获取 Key」去高德开放平台免费申请 Android 平台 Key，再回来粘贴保存。");
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.topMargin = dp(8);
+        card.addView(tip, tlp);
+
+        tvKeyState = new TextView(this);
+        tvKeyState.setTextSize(12.5f);
+        tvKeyState.setLineSpacing(0f, 1.15f);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = dp(8);
+        card.addView(tvKeyState, slp);
+
+        addDivider(card, 10, 8);
+        card.addView(sub("申请 Key 时要填这两项，已按本机安装包读取（点右侧复制）："));
+        addKeyCopyRow(card, "包名", AmapKey.packageName(this));
+        addKeyCopyRow(card, "签名 SHA-1", AmapKey.sha1(this));
+
+        final Press3DView save = new Press3DView(this, theme, "保存并生效", Press3DView.PRIMARY);
+        save.setTextSize(15f);
+        save.setContentDescription("保存 Key 并生效");
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(Ui.TOUCH_DP));
+        blp.topMargin = dp(12);
+        card.addView(save, blp);
+        save.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                saveKeyAndApply();
+            }
+        });
+
+        content.addView(card, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        refreshKeyState();
+    }
+
+    /** 刷新 Key 的状态行（已填写 / 仅内置 / 尚未配置）。 */
+    private void refreshKeyState() {
+        if (tvKeyState == null) return;
+        boolean user = AmapKey.saved(this).length() > 0;
+        String builtin = AmapKey.builtin(this);
+        if (user) {
+            tvKeyState.setText("当前状态：已填写自己的 Key（保存在本机）。保存后应用会自动重新加载地图；若仍空白，请检查 Key 是否绑定到上面的包名与签名 SHA-1。");
+            tvKeyState.setTextColor(theme.text2);
+        } else if (builtin.length() > 0) {
+            tvKeyState.setText("当前状态：正在使用安装包内置的 Key；也可以在上面填写自己的 Key 覆盖它。");
+            tvKeyState.setTextColor(theme.text2);
+        } else {
+            tvKeyState.setText("当前状态：尚未配置 —— 还没有可用的高德 Key，地图与地图选点暂时无法加载。");
+            tvKeyState.setTextColor(theme.warn);
+        }
+    }
+
+    /** 一行：左侧「标签 + 值」，右侧「复制」。 */
+    private void addKeyCopyRow(LinearLayout card, final String label, final String value) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(2), dp(7), dp(2), dp(7));
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        TextView l = new TextView(this);
+        l.setText(label);
+        l.setTextSize(12f);
+        l.setTextColor(theme.text2);
+        col.addView(l);
+        TextView v = new TextView(this);
+        v.setText(value == null || value.length() == 0 ? "（读取失败）" : value);
+        v.setTextSize(13f);
+        v.setTypeface(Typeface.MONOSPACE);
+        v.setTextColor(theme.text);
+        v.setLineSpacing(0f, 1.15f);
+        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        vlp.topMargin = dp(3);
+        col.addView(v, vlp);
+        row.addView(col, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView copy = new TextView(this);
+        copy.setText("复制");
+        copy.setTextSize(13f);
+        copy.setTypeface(Typeface.DEFAULT_BOLD);
+        copy.setTextColor(theme.accent);
+        copy.setGravity(Gravity.CENTER);
+        copy.setMinHeight(dp(44));
+        copy.setMinWidth(dp(52));
+        copy.setPadding(dp(10), 0, dp(4), 0);
+        copy.setContentDescription("复制" + label);
+        copy.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                copyKeyText(label, value);
+            }
+        });
+        Ui.addPressScale(copy);
+        row.addView(copy, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        card.addView(row);
+    }
+
+    /** 复制文本到剪贴板（Android 13+ 系统会自己弹出「已复制」小浮层，这里再给一个 Toast 兜底）。 */
+    private void copyKeyText(String label, String value) {
+        if (value == null || value.length() == 0) {
+            Toast.makeText(this, "没有可复制的" + label, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm == null) throw new IllegalStateException("no clipboard");
+            cm.setPrimaryClip(ClipData.newPlainText(label, value));
+            Toast.makeText(this, "已复制 " + label, Toast.LENGTH_SHORT).show();
+        } catch (Throwable t) {
+            Toast.makeText(this, "复制失败，请手动记下" + label, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** 打开高德官方「获取 Key」网页（输入框旁边的链接）；没有浏览器时把网址复制到剪贴板。 */
+    private void openKeyGuide() {
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(AmapKey.GUIDE_URL));
+            i.addCategory(Intent.CATEGORY_BROWSABLE);
+            startActivity(i);
+        } catch (Throwable t) {
+            try {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("高德 Key 申请", AmapKey.GUIDE_URL));
+            } catch (Throwable ignored) {
+            }
+            Toast.makeText(this, "没有可用浏览器，申请网址已复制：" + AmapKey.GUIDE_URL, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** 「保存并生效」：校验 → 写入本机 → 让 SDK 以新 Key 从零初始化（应用自动重载）。 */
+    private void saveKeyAndApply() {
+        if (etKey == null) return;
+        String raw = etKey.getText() == null ? "" : etKey.getText().toString();
+        String k = raw.replaceAll("\\s+", "");
+        if (k.length() == 0) {
+            etKey.setError("请先粘贴高德 Key（可点右侧「获取 Key」免费申请）");
+            etKey.requestFocus();
+            return;
+        }
+        try {
+            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) imm.hideSoftInputFromWindow(etKey.getWindowToken(), 0);
+        } catch (Throwable ignored) {
+        }
+        AmapKey.save(this, k);
+        etKey.setText(k);
+        // 极端情况下（比如系统限制后台启动 Activity 失败）也能在当前进程先换上新 Key
+        AmapKey.apply(this);
+        refreshKeyState();
+        Toast.makeText(this, "Key 已保存，正在重新加载地图…", Toast.LENGTH_SHORT).show();
+        restartToApplyKey();
+    }
+
+    /**
+     * 2.20 热生效：高德 SDK 的 Key 只能在业务初始化前设置，已初始化的进程不会换 Key。
+     * 所以保存后把主界面重新拉起到栈顶（清掉设置页等），稍后半秒结束当前进程；
+     * 系统随即用新进程重建主界面，onCreate 里 AmapKey.apply() 用新 Key 初始化地图与定位。
+     * 用户看到的就是：点「保存并生效」→ 转场回主界面（启动动画）→ 地图已加载，无需重装/手动重启。
+     */
+    private void restartToApplyKey() {
+        try {
+            Intent i = new Intent(this, MainActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(i);
+        } catch (Throwable t) {
+            finish();
+            return;
+        }
+        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    android.os.Process.killProcess(android.os.Process.myPid());
+                } catch (Throwable ignored) {
+                }
+            }
+        }, 500);
     }
 
     // ---- 小工具 ----
