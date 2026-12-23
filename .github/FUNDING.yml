@@ -1,2 +1,3 @@
 # 项目页顶部的 Sponsor 按钮：跳到 README 的「赞助作者」小节（支付宝扫码，完全自愿）
-custom: ["https://github.com/Aurorapura/MockLoc#sponsor"]
+# 锚点用「## 赞助作者」标题生成的锚（与目录里的链接一致）
+custom: ["https://github.com/Aurorapura/MockLoc#%E8%B5%9E%E5%8A%A9%E4%BD%9C%E8%80%85"]
