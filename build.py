@@ -1,9 +1,9 @@
 """纯命令行构建 APK：aapt2 + ecj + d8 + zipalign + apksigner，不需要 Android Studio / Gradle。
 
-环境变量（均可选，默认值对应 README「构建与运行」里的目录布局）：
-  MOCKLOC_WORK       英文构建工作目录（aapt2/d8 对中文路径不友好），默认 C:/mlbuild
+环境变量（均可选，默认值对应 docs/DEVELOPMENT.md「从源码构建」里的目录布局）：
+  MOCKLOC_WORK       英文构建工作目录（aapt2/d8 对中文路径不友好），默认 ~/mockloc-build
   MOCKLOC_TOOLCHAIN  Android 构建工具目录，默认 <WORK>/toolchain
-  MOCKLOC_JAVA       运行 ecj / d8 / apksigner 的 java.exe，默认 <WORK>/jdk17/jdk4py/java-runtime/bin/java.exe
+  MOCKLOC_JAVA       运行 ecj / d8 / apksigner 的 java.exe，默认 <WORK>/jdk17/bin/java.exe
   MOCKLOC_AMAP       高德地图 Android SDK 解压目录，默认 <WORK>/amap
 """
 import datetime
@@ -20,11 +20,11 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 
 ROOT = Path(__file__).resolve().parent
-WORK = Path(os.environ.get("MOCKLOC_WORK", "C:/mlbuild"))          # aapt2 不认中文路径，统一在英文目录构建
-TC = Path(os.environ.get("MOCKLOC_TOOLCHAIN", str(WORK / "toolchain")))
+WORK = Path(os.environ.get("MOCKLOC_WORK") or str(Path.home() / "mockloc-build"))  # aapt2 不认中文路径，统一在英文目录构建
+TC = Path(os.environ.get("MOCKLOC_TOOLCHAIN") or str(WORK / "toolchain"))
 BT = TC / "android-14"
 ANDROID_JAR = TC / "android-13" / "android.jar"
-JAVA = Path(os.environ.get("MOCKLOC_JAVA", str(WORK / "jdk17" / "jdk4py" / "java-runtime" / "bin" / "java.exe")))
+JAVA = Path(os.environ.get("MOCKLOC_JAVA") or str(WORK / "jdk17" / "bin" / "java.exe"))
 BUILD = WORK / "build"
 DIST = ROOT / "dist"
 KEY = ROOT / "signing" / "mockloc.pk8"
